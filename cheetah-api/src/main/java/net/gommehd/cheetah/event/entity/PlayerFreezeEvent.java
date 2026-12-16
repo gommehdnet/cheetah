@@ -7,9 +7,11 @@ import org.bukkit.event.player.PlayerEvent;
 import org.jspecify.annotations.NullMarked;
 
 /**
- * Called before an explicit {@link Player#setFreezeTicks(int)} update or the first freeze attempt
- * during a player's powder snow exposure. Cancelling a powder snow event prevents freeze ticks
- * from increasing from powder snow until the player leaves it. Natural thawing does not fire this event.
+ * Called before an explicit {@link Player#setFreezeTicks(int)} update or each time
+ * powder snow would increase a player's freeze ticks.
+ * <p>
+ * Cancelling the event prevents only the current update. Natural thawing does not
+ * fire this event.
  */
 @NullMarked
 public class PlayerFreezeEvent extends PlayerEvent implements Cancellable {
@@ -98,7 +100,7 @@ public class PlayerFreezeEvent extends PlayerEvent implements Cancellable {
     public enum Cause {
         /** An explicit Bukkit API call. */
         PLUGIN,
-        /** The first freeze attempt during a powder snow exposure. */
+        /** Powder snow would increase the player's freeze ticks. */
         POWDER_SNOW
     }
 }
