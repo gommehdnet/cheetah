@@ -1,5 +1,36 @@
 --- a/net/minecraft/server/level/ServerPlayer.java
 +++ b/net/minecraft/server/level/ServerPlayer.java
+@@ -429,4 +_,30 @@
+     public org.bukkit.event.player.PlayerQuitEvent.@Nullable QuitReason quitReason = null; // Paper - Add API for quit reason; there are a lot of changes to do if we change all methods leading to the event
+ 
++    // Cheetah start - Cancellable powder snow freezing
++    private boolean cheetah$powderSnowFreezeChecked;
++    private boolean cheetah$powderSnowFreezeCancelled;
++
++    public void cheetah$resetPowderSnowFreezeDecision() {
++        this.cheetah$powderSnowFreezeChecked = false;
++        this.cheetah$powderSnowFreezeCancelled = false;
++    }
++
++    public boolean cheetah$canApplyPowderSnowFreeze(final int ticks) {
++        if (!this.cheetah$powderSnowFreezeChecked) {
++            this.cheetah$powderSnowFreezeChecked = true;
++            final net.gommehd.cheetah.event.entity.PlayerFreezeEvent event =
++                new net.gommehd.cheetah.event.entity.PlayerFreezeEvent(
++                    this.getBukkitEntity(), this.getTicksFrozen(), ticks, net.gommehd.cheetah.event.entity.PlayerFreezeEvent.Cause.POWDER_SNOW
++                );
++            this.cheetah$powderSnowFreezeCancelled = !event.callEvent();
++        }
++        if (this.cheetah$powderSnowFreezeCancelled) {
++            this.resendPossiblyDesyncedDataValues(java.util.List.of(Entity.DATA_TICKS_FROZEN), this);
++            return false;
++        }
++        return true;
++    }
++    // Cheetah end - Cancellable powder snow freezing
++
+     public ServerPlayer(MinecraftServer server, ServerLevel level, GameProfile gameProfile, ClientInformation clientInformation) {
+         super(level, gameProfile);
 @@ -744,8 +_,23 @@
          Entity camera = this.getCamera();
          if (camera != this) {

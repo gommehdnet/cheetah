@@ -7,9 +7,9 @@ import org.bukkit.event.player.PlayerEvent;
 import org.jspecify.annotations.NullMarked;
 
 /**
- * Called before {@link Player#setFreezeTicks(int)} sets a player's freeze ticks.
- * Cancelling this event prevents the requested update.
- * This event also fires if the value is unchanged, but not for natural freezing or thawing.
+ * Called before an explicit {@link Player#setFreezeTicks(int)} update or the first freeze attempt
+ * during a player's powder snow exposure. Cancelling a powder snow event prevents freeze ticks
+ * from increasing from powder snow until the player leaves it. Natural thawing does not fire this event.
  */
 @NullMarked
 public class PlayerFreezeEvent extends PlayerEvent implements Cancellable {
@@ -17,6 +17,7 @@ public class PlayerFreezeEvent extends PlayerEvent implements Cancellable {
     private static final HandlerList HANDLERS = new HandlerList();
     private final int previousFreezeTicks;
     private final int freezeTicks;
+    private final Cause cause;
     private boolean cancelled;
 
     /**
@@ -27,9 +28,22 @@ public class PlayerFreezeEvent extends PlayerEvent implements Cancellable {
      * @param freezeTicks         the requested freeze ticks
      */
     public PlayerFreezeEvent(Player player, int previousFreezeTicks, int freezeTicks) {
+        this(player, previousFreezeTicks, freezeTicks, Cause.PLUGIN);
+    }
+
+    /**
+     * Creates a freeze event with its cause.
+     *
+     * @param player              the affected player
+     * @param previousFreezeTicks the freeze ticks before the update
+     * @param freezeTicks         the requested freeze ticks
+     * @param cause               what caused the freeze tick update
+     */
+    public PlayerFreezeEvent(Player player, int previousFreezeTicks, int freezeTicks, Cause cause) {
         super(player);
         this.previousFreezeTicks = previousFreezeTicks;
         this.freezeTicks = freezeTicks;
+        this.cause = cause;
     }
 
     /**
@@ -50,6 +64,15 @@ public class PlayerFreezeEvent extends PlayerEvent implements Cancellable {
         return this.freezeTicks;
     }
 
+    /**
+     * Gets what triggered this event.
+     *
+     * @return the cause of the freeze tick update
+     */
+    public Cause getCause() {
+        return this.cause;
+    }
+
     @Override
     public boolean isCancelled() {
         return this.cancelled;
@@ -67,5 +90,15 @@ public class PlayerFreezeEvent extends PlayerEvent implements Cancellable {
 
     public static HandlerList getHandlerList() {
         return HANDLERS;
+    }
+
+    /**
+     * Which code path requested the freeze tick update.
+     */
+    public enum Cause {
+        /** An explicit Bukkit API call. */
+        PLUGIN,
+        /** The first freeze attempt during a powder snow exposure. */
+        POWDER_SNOW
     }
 }

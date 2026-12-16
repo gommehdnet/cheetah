@@ -6,8 +6,8 @@
  
 +        // Cheetah start - Fire PlayerFreezeEvent
 +        if (this instanceof Player player) {
-+            final var event = new net.gommehd.cheetah.event.entity.PlayerFreezeEvent(
-+                player, this.getFreezeTicks(), ticks);
++            final net.gommehd.cheetah.event.entity.PlayerFreezeEvent event =
++                new net.gommehd.cheetah.event.entity.PlayerFreezeEvent(player, this.getFreezeTicks(), ticks);
 +            org.bukkit.Bukkit.getPluginManager().callEvent(event);
 +            if (event.isCancelled()) {
 +                return;
