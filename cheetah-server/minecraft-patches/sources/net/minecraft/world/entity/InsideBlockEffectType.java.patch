@@ -1,27 +1,24 @@
 --- a/net/minecraft/world/entity/InsideBlockEffectType.java
 +++ b/net/minecraft/world/entity/InsideBlockEffectType.java
-@@ -6,8 +_,18 @@
- public enum InsideBlockEffectType {
--    FREEZE(entity -> {
--        entity.setIsInPowderSnow(true);
--        if (entity.canFreeze() && !entity.freezeLocked) { // Paper - Freeze Tick Lock API
+@@ -7,7 +_,20 @@
+     FREEZE(entity -> {
+         entity.setIsInPowderSnow(true);
+         if (entity.canFreeze() && !entity.freezeLocked) { // Paper - Freeze Tick Lock API
 -            entity.setTicksFrozen(Math.min(entity.getTicksRequiredToFreeze(), entity.getTicksFrozen() + 1));
--        }
--    }),
-+    FREEZE(entity -> {
-+        // Cheetah start - Cancellable powder snow freezing
-+        if (!entity.isInPowderSnow && !entity.wasInPowderSnow && entity instanceof net.minecraft.server.level.ServerPlayer player) {
-+            player.cheetah$resetPowderSnowFreezeDecision();
-+        }
-+        // Cheetah end - Cancellable powder snow freezing
-+        entity.setIsInPowderSnow(true);
-+        if (entity.canFreeze() && !entity.freezeLocked) { // Paper - Freeze Tick Lock API
-+            // Cheetah start - Cancellable powder snow freezing
-+            final int ticks = Math.min(entity.getTicksRequiredToFreeze(), entity.getTicksFrozen() + 1);
-+            if (!(entity instanceof net.minecraft.server.level.ServerPlayer player) || player.cheetah$canApplyPowderSnowFreeze(ticks)) {
-+                entity.setTicksFrozen(ticks);
++            // Cheetah start - Fire PlayerFreezeEvent
++            final int previousTicks = entity.getTicksFrozen();
++            final int ticks = Math.min(entity.getTicksRequiredToFreeze(), previousTicks + 1);
++            if (entity instanceof net.minecraft.server.level.ServerPlayer player && ticks > previousTicks) {
++                final net.gommehd.cheetah.event.entity.PlayerFreezeEvent event = new net.gommehd.cheetah.event.entity.PlayerFreezeEvent(
++                    player.getBukkitEntity(), previousTicks, ticks, net.gommehd.cheetah.event.entity.PlayerFreezeEvent.Cause.POWDER_SNOW
++                );
++                if (!event.callEvent()) {
++                    player.resendPossiblyDesyncedDataValues(java.util.List.of(Entity.DATA_TICKS_FROZEN), player);
++                    return;
++                }
 +            }
-+            // Cheetah end - Cancellable powder snow freezing
-+        }
-+    }),
++            entity.setTicksFrozen(ticks);
++            // Cheetah end - Fire PlayerFreezeEvent
+         }
+     }),
      CLEAR_FREEZE(Entity::clearFreeze),
