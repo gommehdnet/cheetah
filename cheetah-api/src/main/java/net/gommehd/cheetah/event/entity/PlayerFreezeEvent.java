@@ -19,9 +19,9 @@ public class PlayerFreezeEvent extends PlayerEvent {
     /**
      * Creates an event for an explicit update to a player's freeze ticks.
      *
-     * @param player the affected player
+     * @param player              the affected player
      * @param previousFreezeTicks the freeze ticks before the update
-     * @param freezeTicks the freeze ticks set by the update
+     * @param freezeTicks         the freeze ticks set by the update
      */
     public PlayerFreezeEvent(Player player, int previousFreezeTicks, int freezeTicks) {
         super(player);
