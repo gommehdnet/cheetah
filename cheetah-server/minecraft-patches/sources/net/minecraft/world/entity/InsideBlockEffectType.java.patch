@@ -1,0 +1,27 @@
+--- a/net/minecraft/world/entity/InsideBlockEffectType.java
++++ b/net/minecraft/world/entity/InsideBlockEffectType.java
+@@ -6,8 +_,18 @@
+ public enum InsideBlockEffectType {
+-    FREEZE(entity -> {
+-        entity.setIsInPowderSnow(true);
+-        if (entity.canFreeze() && !entity.freezeLocked) { // Paper - Freeze Tick Lock API
+-            entity.setTicksFrozen(Math.min(entity.getTicksRequiredToFreeze(), entity.getTicksFrozen() + 1));
+-        }
+-    }),
++    FREEZE(entity -> {
++        // Cheetah start - Cancellable powder snow freezing
++        if (!entity.isInPowderSnow && !entity.wasInPowderSnow && entity instanceof net.minecraft.server.level.ServerPlayer player) {
++            player.cheetah$resetPowderSnowFreezeDecision();
++        }
++        // Cheetah end - Cancellable powder snow freezing
++        entity.setIsInPowderSnow(true);
++        if (entity.canFreeze() && !entity.freezeLocked) { // Paper - Freeze Tick Lock API
++            // Cheetah start - Cancellable powder snow freezing
++            final int ticks = Math.min(entity.getTicksRequiredToFreeze(), entity.getTicksFrozen() + 1);
++            if (!(entity instanceof net.minecraft.server.level.ServerPlayer player) || player.cheetah$canApplyPowderSnowFreeze(ticks)) {
++                entity.setTicksFrozen(ticks);
++            }
++            // Cheetah end - Cancellable powder snow freezing
++        }
++    }),
+     CLEAR_FREEZE(Entity::clearFreeze),
