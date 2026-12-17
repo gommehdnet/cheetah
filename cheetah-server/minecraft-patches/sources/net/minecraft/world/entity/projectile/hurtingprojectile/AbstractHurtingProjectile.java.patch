@@ -1,15 +1,15 @@
 --- a/net/minecraft/world/entity/projectile/hurtingprojectile/AbstractHurtingProjectile.java
 +++ b/net/minecraft/world/entity/projectile/hurtingprojectile/AbstractHurtingProjectile.java
-@@ -77,6 +_,12 @@
-         Entity owner = this.getOwner();
-         this.applyInertia();
-         if (this.level().isClientSide() || (owner == null || !owner.isRemoved()) && this.level().hasChunkAt(this.blockPosition())) {
-+            // Cheetah start - Fix NaN delta movement
-+            final Vec3 deltaMovement = this.getDeltaMovement();
-+            if (Double.isNaN(deltaMovement.x) && Double.isNaN(deltaMovement.y) && Double.isNaN(deltaMovement.z)) {
-+                this.setDeltaMovement(Vec3.ZERO);
-+            }
-+            // Cheetah end - Fix NaN delta movement
-             HitResult hitResult = ProjectileUtil.getHitResultOnMoveVector(this, this::canHitEntity, this.getClipType());
-             Vec3 newPosition;
-             if (hitResult.getType() != HitResult.Type.MISS) {
+@@ -87,6 +_,12 @@
+             }
+         }
+ 
++        // Cheetah start - Fix NaN delta movement
++        final Vec3 deltaMovement = this.getDeltaMovement();
++        if (Double.isNaN(deltaMovement.x) && Double.isNaN(deltaMovement.y) && Double.isNaN(deltaMovement.z)) {
++            this.setDeltaMovement(Vec3.ZERO);
++        }
++        // Cheetah end - Fix NaN delta movement
+         HitResult hitResult = ProjectileUtil.getHitResultOnMoveVector(this, this::canHitEntity, this.getClipType());
+         Vec3 newPosition;
+         if (hitResult.getType() != HitResult.Type.MISS) {

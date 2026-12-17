@@ -1,10 +1,10 @@
 --- a/src/main/java/io/papermc/paper/configuration/GlobalConfiguration.java
 +++ b/src/main/java/io/papermc/paper/configuration/GlobalConfiguration.java
-@@ -333,6 +_,7 @@
+@@ -639,6 +_,7 @@
          public IntOr.Default compressionLevel = IntOr.Default.USE_DEFAULT;
          @Comment("Defines the leniency distance added on the server to the interaction range of a player when validating interact packets.")
          public DoubleOr.Default clientInteractionLeniencyDistance = DoubleOr.Default.USE_DEFAULT;
 +        public boolean enableElytraInEndCities = true; // Cheetah - Added option to disable elytra in end cities
-         @Comment("Defines how many orbs groups can exist in an area.")
-         @Constraints.Min(1)
-         public IntOr.Default xpOrbGroupsPerArea = IntOr.Default.USE_DEFAULT;
+         @Comment("""
+             The amount of equal value experience orb groups that can exist in a given area. By default, the server uses
+             40. Experience orbs that do not share the same value will not be merged by Vanilla's merging algorithm.""")

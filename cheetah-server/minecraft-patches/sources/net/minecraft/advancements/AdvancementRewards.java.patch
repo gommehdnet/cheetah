@@ -1,6 +1,6 @@
 --- a/net/minecraft/advancements/AdvancementRewards.java
 +++ b/net/minecraft/advancements/AdvancementRewards.java
-@@ -40,7 +_,7 @@
+@@ -41,7 +_,7 @@
      public static final AdvancementRewards EMPTY = new AdvancementRewards(0, HolderSet.empty(), List.of(), Optional.empty());
  
      public void grant(final ServerPlayer player) {
@@ -9,7 +9,7 @@
          ServerLevel level = player.level();
          MinecraftServer server = level.getServer();
          LootParams params = new LootParams.Builder(level)
-@@ -49,37 +_,65 @@
+@@ -50,37 +_,65 @@
              .create(LootContextParamSets.ADVANCEMENT_REWARD);
          boolean changes = false;
  

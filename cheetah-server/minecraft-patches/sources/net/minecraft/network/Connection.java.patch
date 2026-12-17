@@ -6,18 +6,18 @@
      public static final Marker PACKET_SENT_MARKER = Util.make(MarkerFactory.getMarker("PACKET_SENT"), m -> m.add(PACKET_MARKER));
 +    private static final net.gommehd.cheetah.network.packet.PacketProcessor PACKET_PROCESSOR = new net.gommehd.cheetah.network.packet.DefaultPacketProcessor(); // Cheetah - Packet listener api
      private static final ProtocolInfo<ServerHandshakePacketListener> INITIAL_PROTOCOL = HandshakeProtocols.SERVERBOUND;
+     public static final Component PACKET_HANDLER_ERROR_DISCONNECT_REASON = Component.translatable("disconnect.packetError");
      private final PacketFlow receiving;
-     private volatile boolean sendLoginDisconnect = true;
-@@ -200,7 +_,7 @@
+@@ -205,7 +_,7 @@
  
                      if (player != null) player.quitReason = org.bukkit.event.player.PlayerQuitEvent.QuitReason.ERRONEOUS_STATE; // Paper - Add API for quit reason
                      if (isFirstFault) {
 -                        LOGGER.debug("Failed to sent packet", cause);
 +                        LOGGER.warn("Failed to send to " + player.getName() + " packet", cause); // Cheetah - change log level to warn
-                         boolean doesDisconnectExist = this.packetListener.protocol() != ConnectionProtocol.STATUS && this.packetListener.protocol() != ConnectionProtocol.HANDSHAKING; // Paper
-                         if (this.getSending() == PacketFlow.CLIENTBOUND && doesDisconnectExist) { // Paper
-                             Packet<?> packet = this.sendLoginDisconnect
-@@ -295,7 +_,14 @@
+                         Packet<?> disconnectPacket = null;
+                         if (this.getSending() == PacketFlow.CLIENTBOUND) {
+                             disconnectPacket = switch (this.disconnectPacketType) {
+@@ -304,7 +_,14 @@
          }
      }
  
@@ -33,9 +33,9 @@
          packet.handle((T)listener);
      }
  
-@@ -493,12 +_,25 @@
+@@ -458,12 +_,25 @@
+         }
      }
-     // Paper end - Add netty task scheduling helper
  
 -    private void sendPacket(final Packet<?> packet, final @Nullable ChannelFutureListener listener, final boolean flush) {
 +    private void sendPacket(Packet<?> packet, final @Nullable ChannelFutureListener listener, final boolean flush) {
@@ -62,7 +62,7 @@
          }
      }
  
-@@ -527,6 +_,7 @@
+@@ -492,6 +_,7 @@
          }
          } catch (final Exception e) {
              LOGGER.error("NetworkException: {}", player, e);
