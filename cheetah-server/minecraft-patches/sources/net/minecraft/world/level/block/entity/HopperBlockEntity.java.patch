@@ -48,8 +48,8 @@
                  ItemStack movedItem = origItemStack;
  
                  final int originalItemCount = origItemStack.getCount();
--                final int movedItemCount = Math.min(level.spigotConfig.hopperAmount, originalItemCount);
-+                final int movedItemCount = Math.min((int) (level.spigotConfig.hopperAmount * hopper.hopperTransferMultiplier), originalItemCount); // Cheetah - Configurable hopper transfer multiplier
+-                final int movedItemCount = Math.min(level.paperConfig().hopper.amount, originalItemCount);
++                final int movedItemCount = Math.min((int) (level.paperConfig().hopper.amount * hopper.hopperTransferMultiplier), originalItemCount); // Cheetah - Configurable hopper transfer multiplier
                  origItemStack.setCount(movedItemCount);
  
                  // We only need to fire the event once to give protection plugins a chance to cancel this event
@@ -57,8 +57,8 @@
      private static boolean hopperPull(final Level level, final Hopper hopper, final Container container, ItemStack origItemStack, final int i) {
          ItemStack movedItem = origItemStack;
          final int originalItemCount = origItemStack.getCount();
--        final int movedItemCount = Math.min(level.spigotConfig.hopperAmount, originalItemCount);
-+        final int movedItemCount = Math.min((int) (level.spigotConfig.hopperAmount * hopper.getHopperTransferMultiplier()), originalItemCount); // Cheetah - Configurable hopper transfer multiplier
+-        final int movedItemCount = Math.min(level.paperConfig().hopper.amount, originalItemCount);
++        final int movedItemCount = Math.min((int) (level.paperConfig().hopper.amount * hopper.getHopperTransferMultiplier()), originalItemCount); // Cheetah - Configurable hopper transfer multiplier
          movedItem.setCount(movedItemCount);
  
          if (!skipPullModeEventFire) {
