@@ -1,0 +1,24 @@
+--- a/net/minecraft/world/entity/InsideBlockEffectType.java
++++ b/net/minecraft/world/entity/InsideBlockEffectType.java
+@@ -7,7 +_,20 @@
+     FREEZE(entity -> {
+         entity.setIsInPowderSnow(true);
+         if (entity.canFreeze() && !entity.freezeLocked) { // Paper - Freeze Tick Lock API
+-            entity.setTicksFrozen(Math.min(entity.getTicksRequiredToFreeze(), entity.getTicksFrozen() + 1));
++            // Cheetah start - Fire PlayerFreezeEvent
++            final int previousTicks = entity.getTicksFrozen();
++            final int ticks = Math.min(entity.getTicksRequiredToFreeze(), previousTicks + 1);
++            if (entity instanceof net.minecraft.server.level.ServerPlayer player && ticks > previousTicks) {
++                final net.gommehd.cheetah.event.entity.PlayerFreezeEvent event = new net.gommehd.cheetah.event.entity.PlayerFreezeEvent(
++                    player.getBukkitEntity(), previousTicks, ticks, net.gommehd.cheetah.event.entity.PlayerFreezeEvent.Cause.POWDER_SNOW
++                );
++                if (!event.callEvent()) {
++                    player.resendPossiblyDesyncedDataValues(java.util.List.of(Entity.DATA_TICKS_FROZEN), player);
++                    return;
++                }
++            }
++            entity.setTicksFrozen(ticks);
++            // Cheetah end - Fire PlayerFreezeEvent
+         }
+     }),
+     CLEAR_FREEZE(Entity::clearFreeze),
