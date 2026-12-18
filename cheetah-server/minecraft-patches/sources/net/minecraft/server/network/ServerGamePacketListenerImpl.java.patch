@@ -1,6 +1,6 @@
 --- a/net/minecraft/server/network/ServerGamePacketListenerImpl.java
 +++ b/net/minecraft/server/network/ServerGamePacketListenerImpl.java
-@@ -2398,12 +_,23 @@
+@@ -2412,12 +_,23 @@
      }
  
      @Override
@@ -25,7 +25,7 @@
          // CraftBukkit end
          Optional<LastSeenMessages> unpackedLastSeen = this.unpackAndApplyLastSeen(packet.lastSeenMessages());
          if (!unpackedLastSeen.isEmpty()) {
-@@ -2416,6 +_,12 @@
+@@ -2430,6 +_,12 @@
                      return;
                  }
  
@@ -38,7 +38,7 @@
                  CompletableFuture<FilteredText> filteredFuture = this.filterTextPacket(signedMessage.signedContent()).thenApplyAsync(java.util.function.Function.identity(), this.server.chatExecutor); // CraftBukkit - async chat
                  CompletableFuture<Component> decoratedFuture = this.server.getChatDecorator().decorate(this.player, null, signedMessage.decoratedContent()); // Paper - Adventure
  
-@@ -2468,8 +_,23 @@
+@@ -2482,8 +_,23 @@
  
      @Override
      public void handleSignedChatCommand(final ServerboundChatCommandSignedPacket packet) {
@@ -62,14 +62,14 @@
              this.tryHandleChat(packet.command(), true, () -> {
                  // CraftBukkit start - SPIGOT-7346: Prevent disconnected players from executing commands
                  if (this.player.hasDisconnected()) {
-@@ -2580,8 +_,19 @@
+@@ -2593,8 +_,19 @@
+     }
  
-     private ParseResults<CommandSourceStack> parseCommand(final String command) {
-         CommandDispatcher<CommandSourceStack> commands = this.server.getCommands().getDispatcher();
--        return commands.parse(command, this.player.createCommandSourceStack());
+     private ParseBox.Result parseCommand(final String command) {
+-        return this.server.getCommands().parseBox().parse(command, ParseContext.of(this.player));
 -    }
 +        // Cheetah start - Support case-insensitive commands
-+        return commands.parse(commandToLower(command), this.player.createCommandSourceStack());
++        return this.server.getCommands().parseBox().parse(commandToLower(command), ParseContext.of(this.player));
 +    }
 +
 +    private static String commandToLower(String command) {
@@ -84,7 +84,7 @@
  
      private void tryHandleChat(final String message, final boolean isCommand, final Runnable chatHandler, final boolean sync) { // CraftBukkit
          if (isChatMessageIllegal(message)) {
-@@ -2990,7 +_,7 @@
+@@ -3003,7 +_,7 @@
                              // Refresh the current entity metadata
                              target.refreshEntityData(ServerGamePacketListenerImpl.this.player);
                              // SPIGOT-7136 - Allays

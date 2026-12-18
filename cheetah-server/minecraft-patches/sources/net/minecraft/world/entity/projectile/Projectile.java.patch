@@ -1,6 +1,6 @@
 --- a/net/minecraft/world/entity/projectile/Projectile.java
 +++ b/net/minecraft/world/entity/projectile/Projectile.java
-@@ -480,9 +_,18 @@
+@@ -502,9 +_,18 @@
          if (owner instanceof net.minecraft.server.level.ServerPlayer) {
              org.bukkit.entity.Entity collided = entity.getBukkitEntity();
              org.bukkit.entity.Player shooter = (org.bukkit.entity.Player) owner.getBukkitEntity();
@@ -20,4 +20,4 @@
 +            // Cheetah end - Add ProjectileAllowCollideWithPlayerEvent
          }
          // Paper end - Cancel hit for vanished entities
-         return owner == null || this.leftOwner || !owner.isPassengerOfSameVehicle(entity);
+         return owner == null || this.leftOwner || !owner.isPartOfSameEntityGraph(entity);

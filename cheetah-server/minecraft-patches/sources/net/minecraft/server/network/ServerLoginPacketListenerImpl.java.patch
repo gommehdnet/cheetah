@@ -1,14 +1,14 @@
 --- a/net/minecraft/server/network/ServerLoginPacketListenerImpl.java
 +++ b/net/minecraft/server/network/ServerLoginPacketListenerImpl.java
-@@ -70,6 +_,7 @@
+@@ -76,6 +_,7 @@
      private int velocityLoginMessageId = -1; // Paper - Add Velocity IP Forwarding Support
      public java.util.@Nullable UUID requestedUuid; // Paper
      private final io.papermc.paper.connection.PaperPlayerLoginConnection paperLoginConnection; // Paper - Config API
 +    private boolean disconnectLogged = false; // Cheetah - Allow skipping log messages for canceled login events
- 
-     public ServerLoginPacketListenerImpl(final MinecraftServer minecraftserver, final Connection connection, final boolean transferred) {
-         this.server = minecraftserver;
-@@ -123,24 +_,40 @@
+     private final OptionalInt requestedCompressionThreshold;
+     private @Nullable SessionKeyExchange sessionKeyExchange;
+     private @Nullable SessionKeys pendingSessionKeys;
+@@ -136,24 +_,40 @@
  
      // Paper start
      public void disconnectAsync(Component reason) {
@@ -27,7 +27,7 @@
 +            if (!skipLog) {
 +                LOGGER.info("Disconnecting {}: {}", this.getUserName(), reason.getString());
 +            }
-             this.connection.send(new ClientboundLoginDisconnectPacket(reason), PacketSendListener.thenRun(() -> this.connection.disconnect(reason)));
+             this.connection.send(new ClientboundLoginDisconnectPacket(reason), net.minecraft.network.PacketSendListener.thenRun(() -> this.connection.disconnect(reason)));
              this.connection.handleConnectionDisconnectOnNextTick = true;
          } catch (Exception var3) {
              LOGGER.error("Error whilst disconnecting player", (Throwable)var3);
@@ -53,7 +53,7 @@
  
      private boolean isPlayerAlreadyInWorld(final GameProfile gameProfile) {
          return this.server.getPlayerList().getPlayer(gameProfile.id()) != null;
-@@ -148,7 +_,7 @@
+@@ -161,7 +_,7 @@
  
      @Override
      public void onDisconnect(final DisconnectionDetails details) {
@@ -62,7 +62,7 @@
      }
  
      public String getUserName() {
-@@ -211,9 +_,10 @@
+@@ -230,9 +_,10 @@
  
      private void verifyLoginAndFinishConnectionSetup(final GameProfile profile) {
          PlayerList playerList = this.server.getPlayerList();
@@ -73,9 +73,9 @@
 -            this.disconnectAsync(error); // Paper
 +            this.disconnectAsync(error, loginResult.isSkipLog()); // Paper // Cheetah - Allow skipping log messages for canceled login events
          } else {
-             if (this.server.getCompressionThreshold() >= 0 && !this.connection.isMemoryConnection()) {
-                 // Paper start - Keep compression packet write and setup in the same Netty task
-@@ -340,12 +_,14 @@
+             if (this.requestedCompressionThreshold.isPresent()) {
+                 this.connection.send(new ClientboundSetupCompressionPacket(this.requestedCompressionThreshold.getAsInt()));
+@@ -358,12 +_,14 @@
          playerName = gameprofile.name();
          uniqueId = gameprofile.id();
          // Paper end - Add more fields to AsyncPlayerPreLoginEvent
@@ -90,7 +90,7 @@
              Waitable<PlayerPreLoginEvent.Result> waitable = new Waitable<>() {
                  @Override
                  protected PlayerPreLoginEvent.Result evaluate() {
-@@ -356,11 +_,12 @@
+@@ -374,11 +_,12 @@
  
              ServerLoginPacketListenerImpl.this.server.processQueue.add(waitable);
              if (waitable.get() != PlayerPreLoginEvent.Result.ALLOWED) {
