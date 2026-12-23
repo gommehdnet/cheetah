@@ -1,11 +1,11 @@
 --- a/src/main/java/org/bukkit/craftbukkit/command/VanillaCommandWrapper.java
 +++ b/src/main/java/org/bukkit/craftbukkit/command/VanillaCommandWrapper.java
-@@ -61,7 +_,7 @@
+@@ -66,7 +_,7 @@
          Preconditions.checkArgument(alias != null, "Alias cannot be null");
  
          CommandSourceStack source = VanillaCommandWrapper.getListener(sender);
--        ParseResults<CommandSourceStack> parsed = this.commands().getDispatcher().parse(this.toDispatcher(args, this.getName()), source); // Paper
-+        ParseResults<CommandSourceStack> parsed = this.commands().getDispatcher().parse(this.toDispatcher(args, this.getName().toLowerCase()), source); // Paper // Cheetah - Support case insensitive commands
+-        SuggestionBox.Result parsed = this.commands().suggestionBox().parse(this.toDispatcher(args, this.getName()), CommandSourceStackSuggestionContext.from(sender, source)); // Paper
++        SuggestionBox.Result parsed = this.commands().suggestionBox().parse(this.toDispatcher(args, this.getName().toLowerCase()), CommandSourceStackSuggestionContext.from(sender, source)); // Paper // Cheetah - Support case insensitive commands
  
          List<String> results = new ArrayList<>();
-         this.commands().getDispatcher().getCompletionSuggestions(parsed).thenAccept((suggestions) -> { // Paper
+         parsed.computeSuggestions().thenAccept((suggestions) -> { // Paper

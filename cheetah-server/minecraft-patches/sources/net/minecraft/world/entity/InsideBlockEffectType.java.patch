@@ -1,10 +1,11 @@
 --- a/net/minecraft/world/entity/InsideBlockEffectType.java
 +++ b/net/minecraft/world/entity/InsideBlockEffectType.java
-@@ -7,7 +_,20 @@
+@@ -6,6 +_,21 @@
+ public enum InsideBlockEffectType {
      FREEZE(entity -> {
          entity.setIsInPowderSnow(true);
-         if (entity.canFreeze() && !entity.freezeLocked) { // Paper - Freeze Tick Lock API
--            entity.setTicksFrozen(Math.min(entity.getTicksRequiredToFreeze(), entity.getTicksFrozen() + 1));
+-        entity.freezeForTicks(1);
++        if (entity.canFreeze() && !entity.freezeLocked) { // Paper - Freeze Tick Lock API
 +            // Cheetah start - Fire PlayerFreezeEvent
 +            final int previousTicks = entity.getTicksFrozen();
 +            final int ticks = Math.min(entity.getTicksRequiredToFreeze(), previousTicks + 1);
@@ -19,6 +20,6 @@
 +            }
 +            entity.setTicksFrozen(ticks);
 +            // Cheetah end - Fire PlayerFreezeEvent
-         }
++        }
      }),
      CLEAR_FREEZE(Entity::clearFreeze),
